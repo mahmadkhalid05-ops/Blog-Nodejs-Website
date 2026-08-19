@@ -7,11 +7,18 @@ router.get('/signin',(req,res)=>{
     return res.render('signin');
 
 });
-router.post('/signin',(req,res)=>{
+router.post('/signin',async (req,res)=>{
     const{email,password}= req.body;
-    const isMatched = User.matchPassword(email,password);
-    console.log("user",user);
-    return res.redirect('/');
+    try {
+        const token = await User.matchPasswordandGenerateToken(email,password);
+        return res.cookie('token',token).redirect('/');
+        
+    } catch (error) {
+        return res.render('signin',{
+            error:'Incorrect Email or password'
+        })
+    }
+   
 })
 router.get('/signup',(req,res)=>{
     return res.render('signup');

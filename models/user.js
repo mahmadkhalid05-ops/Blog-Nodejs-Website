@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 const {createHmac,randomBytes} = require('node:crypto');
+const { createTokenforUser } = require('../services/auth');
 const userSchema = mongoose.Schema({
-    FullName:{
+    fullName:{
         type:String,
         required:true,
 
@@ -13,12 +14,10 @@ const userSchema = mongoose.Schema({
     },
     salt:{
         type:String,
-        required:true
     },
     password:{
         type:String,
         required:true,
-        unique:true
     },
     profileImageUrl:{
         type:String,
@@ -27,7 +26,7 @@ const userSchema = mongoose.Schema({
     role:{
         type:String,
         enum:['USER','ADMIN'],
-        defualt:'USER'
+        default:'USER'
     }
     
 },
@@ -36,24 +35,25 @@ const userSchema = mongoose.Schema({
 userSchema.pre('save',function(next){
     const user = this;
     if(!user.isModified('password')) return;
-    const salt = randomBytes(16).toString();
+    const salt = randomBytes(16).toString('hex');
     const HashedPassword = createHmac('sha256',salt).update(user.password).digest('hex');
     this.salt = salt;
     this.password= HashedPassword;
-
-    next();
+    return;
 
 });
 
-userSchema.static('matchedPassword',async function(email,password){
+userSchema.static('matchPasswordandGenerateToken',async function(email,password){
     const user = await this.findOne({email});
-    if(!user) throw new Error('User not found');
+    if(!user) next();
 
     const salt = user.salt;
     const HashedPassword = user.password;
     const userProvidedHash = createHmac('sha256',salt).update(password).digest('hex');
     if (HashedPassword !== userProvidedHash) throw new Error('Incorrect Password');
-    return user;
+    
+    const token = createTokenforUser(user);
+    return token;
 
 });
 
