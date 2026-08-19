@@ -12,6 +12,7 @@ mongoose.connect('mongodb://127.0.0.1:27017/blogging')
 
 //Routes Import
 const userRouter = require('./routes/user');
+const blogRouter = require('./routes/blog')
 const { checkforAuthenticationCookie } = require('./middleware/auth');
 
 app.set('view engine','ejs');
@@ -22,6 +23,7 @@ app.use(cookieParser());
 app.use(checkforAuthenticationCookie('token'));
 
 app.use('/user',userRouter);
+app.use('/blog',blogRouter)
 
 app.get('/',(req,res)=>{
     return res.render('home',{
