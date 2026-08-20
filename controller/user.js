@@ -1,3 +1,5 @@
+const User = require('../models/user');
+
 async function  userSignIn(req,res){
     const{email,password}= req.body;
     try {

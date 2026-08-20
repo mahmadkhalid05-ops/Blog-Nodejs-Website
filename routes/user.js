@@ -1,7 +1,6 @@
 const {Router} = require('express')
 const router = Router();
 
-const User = require('../models/user');
 const { userSignIn,userSignUp } = require('../controller/user');
 
 router.route('/signin')
