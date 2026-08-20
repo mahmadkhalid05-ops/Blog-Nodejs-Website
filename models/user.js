@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const {createHmac,randomBytes} = require('node:crypto');
 const { createTokenforUser } = require('../services/auth');
-const userSchema = mongoose.Schema({
+const userSchema = new mongoose.Schema({
     fullName:{
         type:String,
         required:true,
